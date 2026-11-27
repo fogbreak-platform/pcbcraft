@@ -167,7 +167,7 @@ mod web_app {
                                 .get("base64")
                                 .or_else(|| params.get("data"))
                                 .and_then(Value::as_str)
-                                .map(|s| JsValue::from_str(s))
+                                .map(wasm_bindgen::JsValue::from_str)
                                 .map(|v| decode_open_payload(&v));
                             match bytes {
                                 Some(Ok(raw)) => self.handle_open(raw, &action.resolve, &action.reject),
