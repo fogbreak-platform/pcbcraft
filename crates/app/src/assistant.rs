@@ -754,7 +754,7 @@ impl Assistant {
                                 ui.label(dim(format!("{}: sign in from a terminal, then Retry.", method.name)));
                             }
                             craft_agents::acp::AuthKind::EnvVar { vars } => {
-                                ui.label(dim(format!("{}: set {} before starting PCBCraft.", method.name, vars.join(", "))));
+                                ui.label(dim(format!("{}: set {} before starting Fogbreak PCB.", method.name, vars.join(", "))));
                             }
                         }
                     }

@@ -27,7 +27,7 @@ fn main() {
                 Ok(()) => loading.remove(),
                 Err(e) => {
                     log::error!("failed to start: {e:?}");
-                    loading.set_text_content(Some("PCBCraft could not start in this browser. It needs WebGPU or WebGL2."));
+                    loading.set_text_content(Some("Fogbreak PCB could not start in this browser. It needs WebGPU or WebGL2."));
                 }
             }
         }
@@ -37,7 +37,7 @@ fn main() {
 /// Forward completed-zone counts while calculation stays in the isolated worker.
 #[cfg(target_arch = "wasm32")]
 #[wasm_bindgen::prelude::wasm_bindgen]
-pub fn pcbcraft_fill_worker(request: &str, progress: &js_sys::Function) -> String {
+pub fn fogbreak_pcb_fill_worker(request: &str, progress: &js_sys::Function) -> String {
     pcbcraft_engine::board::fill::worker::execute_reporting(request, &mut |completed| {
         let _ = progress.call1(&wasm_bindgen::JsValue::NULL, &wasm_bindgen::JsValue::from(completed as u32));
     })

@@ -251,7 +251,7 @@ impl Chat {
             }
             (_, None, _) => {
                 self.items
-                    .push(Item::Notice("pcbcraft-cli was not found beside PCBCraft, so the agent can talk but not reach the project.".to_owned()));
+                    .push(Item::Notice("pcbcraft-cli was not found beside Fogbreak PCB, so the agent can talk but not reach the project.".to_owned()));
                 (None, None)
             }
         };

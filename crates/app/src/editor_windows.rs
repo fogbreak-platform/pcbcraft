@@ -29,7 +29,7 @@ pub(super) struct EditorWindows {
 }
 
 /// The application name in native window titles, shown alone or after the window's document.
-pub const APP_TITLE: &str = "PCBCraft";
+pub const APP_TITLE: &str = "Fogbreak PCB";
 
 /// Give a native editor viewport the application's integrated title bar.
 pub fn desktop_window_chrome(viewport: egui::ViewportBuilder) -> egui::ViewportBuilder {

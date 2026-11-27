@@ -103,7 +103,7 @@ impl PcbApp {
         }
         if self.files.busy() {
             self.waiting = Some(Waiting::ToDecide(Then::Close));
-            self.file_notice = Some("PCBCraft will close when the file operation finishes".to_owned());
+            self.file_notice = Some("Fogbreak PCB will close when the file operation finishes".to_owned());
         } else if self.files.dirty(&self.session) {
             ctx.send_viewport_cmd_to(crate::editor_windows::viewport(self.views.main), ViewportCommand::Focus);
             self.dialog = Dialog::SaveChanges(Then::Close);

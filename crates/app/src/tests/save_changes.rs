@@ -310,7 +310,7 @@ fn closing_during_a_save_decides_when_it_finishes() {
         assert!(h.state().files.busy());
         assert!(!request_close(&mut h));
         assert!(matches!(h.state().dialog, Dialog::None), "nothing to ask until the save ends");
-        assert_eq!(h.state().file_notice.as_deref(), Some("PCBCraft will close when the file operation finishes"));
+        assert_eq!(h.state().file_notice.as_deref(), Some("Fogbreak PCB will close when the file operation finishes"));
         if edit {
             let revision = h.state().session().revision();
             h.state_mut().run(PLACE_SYMBOL, &json!({"definition": "led", "x_nm": 0, "y_nm": 25_400_000, "expected_revision": revision}));

@@ -111,7 +111,7 @@ pub use preferences::{Navigation, Preferences, ScrollAction, ThemeChoice, ZoomAr
 use project_files::SaveFormat;
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
-const BUG_REPORT_URL: &str = "https://github.com/tangency-labs/pcbcraft/issues/new";
+const BUG_REPORT_URL: &str = "https://github.com/fogbreak-platform/pcbcraft/issues/new";
 const PREFERENCES_KEY: &str = "pcbcraft.preferences";
 #[cfg(not(target_arch = "wasm32"))]
 const RECENT_PROJECTS_KEY: &str = "pcbcraft.recent_projects";
@@ -159,7 +159,7 @@ const IN_BROWSER: bool = cfg!(target_arch = "wasm32");
 /// Connect AI assistants is desktop only: the browser can't host a local connection.
 fn help_menu(ui: &mut Ui) -> Option<Help> {
     let mut pick = None;
-    if MenuItem::new("About PCBCraft").icon(MenuIcon::Help).show(ui) {
+    if MenuItem::new("About Fogbreak PCB").icon(MenuIcon::Help).show(ui) {
         pick = Some(Help::About);
     }
     if MenuItem::new("Keyboard Shortcuts").icon(MenuIcon::Keyboard).show(ui) {
@@ -561,6 +561,112 @@ impl PcbApp {
 
     pub fn preferences(&self) -> &Preferences {
         &self.preferences
+    }
+
+    /// Execute an engine command through the shared session and synchronize open editor views.
+    pub fn execute_host_command(&mut self, id: &str, params: &Value) -> Result<Value, String> {
+        self.file_notice = None;
+        let mut params = params.clone();
+        if pcbcraft_engine::command(id).is_some_and(|c| c.params.iter().any(|p| p.name == "auto_heal"))
+            && let Some(object) = params.as_object_mut()
+        {
+            object.entry("auto_heal").or_insert(json!(self.preferences.auto_heal_wires));
+        }
+        if pcbcraft_engine::sheets::scoped_command(id)
+            && let Some(object) = params.as_object_mut()
+            && !object.contains_key("sheet")
+            && let Some(crate::editor_view::DocumentTarget::Sheet(sheet)) = self.views.active.target()
+        {
+            object.insert("sheet".into(), json!(sheet.id()));
+        }
+        match self.session.execute(id, &params) {
+            Ok(result) => {
+                self.message = None;
+                if matches!(id, "edit.undo" | "edit.redo") {
+                    self.restore_local_history();
+                }
+                self.views.sync(&self.session);
+                Ok(result)
+            }
+            Err(error) => {
+                let message = error.to_string();
+                self.message = Some(message.clone());
+                Err(message)
+            }
+        }
+    }
+
+    /// Open a packed `.pc` project archive in memory and enter the editor workspace.
+    pub fn open_host_bytes(&mut self, bytes: &[u8]) -> Result<Value, String> {
+        use pcbcraft_engine::persistence::{Encoding, UNSUPPORTED_PROJECT_LAYOUT, decode_packed, prepare_opened};
+        if bytes.len() > Encoding::Zip.input_limit() {
+            return Err("project exceeds the native file size limit".to_owned());
+        }
+        if Encoding::detect(bytes) != Encoding::Zip {
+            return Err(UNSUPPORTED_PROJECT_LAYOUT.to_owned());
+        }
+        let packed = decode_packed(bytes)?;
+        let opened = prepare_opened(packed.project)?;
+        self.session.open_snapshot(opened);
+        self.files.release_project();
+        self.views.bind_opened_project(&self.session);
+        for view in self.views.all_mut() {
+            view.camera.request_fit();
+        }
+        self.home = false;
+        self.dialog = Dialog::None;
+        self.message = None;
+        self.file_notice = Some("Project opened".to_owned());
+        Ok(json!({
+            "ok": true,
+            "project": self.session.inspect(),
+        }))
+    }
+
+    /// Export the open project as `.pc` archive or fabrication ZIP bytes.
+    pub fn export_host_bytes(&self, format: &str, params: &Value) -> Result<(String, &'static str, Vec<u8>), String> {
+        let snapshot = self.session.snapshot().ok_or_else(|| "no project is open".to_owned())?;
+        let base_name = if snapshot.name.trim().is_empty() { "project".to_owned() } else { snapshot.name.clone() };
+        match format {
+            "pc" | "zip" => {
+                let bytes = pcbcraft_engine::persistence::encode_packed(snapshot)?;
+                Ok((format!("{base_name}.pc"), "application/zip", bytes))
+            }
+            "fabrication" | "gerber" => {
+                let name = pcbcraft_engine::board::fabrication::archive_name(&base_name);
+                let archive = self.session.export_fabrication_archive(params).map_err(|e| e.to_string())?;
+                Ok((name, "application/zip", archive.bytes().to_vec()))
+            }
+            "pdf" => {
+                let bytes = pcbcraft_engine::schematic_pdf::export_project(&snapshot).map_err(|e| e.to_string())?;
+                Ok((format!("{base_name}.pdf"), "application/pdf", bytes))
+            }
+            other => Err(format!("unsupported export format `{other}`")),
+        }
+    }
+
+    /// Update theme preference and force chrome token re-application.
+    pub fn set_host_theme(&mut self, dark: bool) {
+        self.preferences.theme = if dark { ThemeChoice::Dark } else { ThemeChoice::Light };
+        self.applied = None;
+    }
+
+    /// Whether the open project has unsaved edits relative to its last save baseline.
+    pub fn is_dirty(&self) -> bool {
+        self.files.dirty(&self.session)
+    }
+
+    /// Return high-level UI state for host diagnostics.
+    pub fn ui_inspect_json(&self) -> Value {
+        json!({
+            "home": self.home,
+            "workspace": format!("{:?}", self.views.active.workspace),
+            "dirty": self.is_dirty(),
+            "dark": pcbcraft_chrome::theme::is_dark(),
+            "project": self.session.project().map(|p| &p.name),
+            "fileNotice": self.file_notice,
+            "error": self.message,
+        })
     }
 
     /// Run a command through the shared session, then discard view state invalidated by it.
@@ -2651,8 +2757,8 @@ impl PcbApp {
             }
             Dialog::About => {
                 let mut close = false;
-                let closing = shell::dialog(ctx, "about_dialog", "About PCBCraft", |ui| {
-                    ui.label(format!("PCBCraft {}", display_version()));
+                let closing = shell::dialog(ctx, "about_dialog", "About Fogbreak PCB", |ui| {
+                    ui.label(format!("Fogbreak PCB {}", display_version()));
                     ui.label("Electronics design for people and AI agents working together on the same board.");
                     ui.label(dim("MIT OR Apache-2.0. Third-party notices are in ATTRIBUTION.md."));
                     workspace::ribbon_licenses(ui);

@@ -125,7 +125,7 @@ fn brand(ui: &mut Ui, t: Tokens, show_name: bool) -> egui::Rect {
     }
     ui.add_space(t.space_3);
     let font = fonts::interface_heading(ui, t.font_button);
-    let name = ui.label(RichText::new("PCBCraft").font(font).color(t.text)).rect;
+    let name = ui.label(RichText::new("Fogbreak PCB").font(font).color(t.text)).rect;
     ui.add_space(t.space_4);
     rect.union(name)
 }

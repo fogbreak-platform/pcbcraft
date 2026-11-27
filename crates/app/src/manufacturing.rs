@@ -178,7 +178,7 @@ impl PcbApp {
         let docked = self.views.host == self.views.main;
         let ready = !self.manufacturing_files.busy();
         let latest = self.fabrication_exports.latest(&self.session).map(std::path::Path::to_owned);
-        let mut open = vec![tool(ToolIcon::Shared("folder"), "Open ZIP", "Open a PCBcraft fabrication ZIP", ready)];
+        let mut open = vec![tool(ToolIcon::Shared("folder"), "Open ZIP", "Open a Fogbreak PCB fabrication ZIP", ready)];
         if latest.is_some() {
             open.push(tool(ToolIcon::Outputs, "Last export", "Open the last saved fabrication ZIP", ready));
         }

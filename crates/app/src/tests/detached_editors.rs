@@ -2113,9 +2113,9 @@ fn main_window_title_names_its_document_like_a_detached_window() {
     focus_host(&mut h, &peers, HostId::ROOT);
     let document = h.state().view_title(h.state().views.hosts[&HostId::ROOT].focused);
     assert!(document.starts_with(&h.state().session.project().unwrap().name), "{document}");
-    let titled = format!("{document} — PCBCraft");
+    let titled = format!("{document} — Fogbreak PCB");
     h.get_by_label("Home").click();
-    assert_eq!(root_titles_over(&mut h, 3), ["PCBCraft"]);
+    assert_eq!(root_titles_over(&mut h, 3), ["Fogbreak PCB"]);
     assert!(h.state().home);
     let back = format!("Back to {}", h.state().session.project().unwrap().name);
     h.get_by_label(&back).click();

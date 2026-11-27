@@ -72,7 +72,7 @@ impl PcbApp {
         rows.push(("home:close_project", "Close Project", String::new(), self.can_close_document(), Some(Action::CloseProject)));
         let first_app = rows.len();
         rows.push(("home:preferences", "Preferences", ui.ctx().format_shortcut(&COMMAND_COMMA), true, Some(Action::Preferences)));
-        rows.push(("home:about", "About PCBCraft", String::new(), true, Some(Action::About)));
+        rows.push(("home:about", "About Fogbreak PCB", String::new(), true, Some(Action::About)));
         #[cfg(not(target_arch = "wasm32"))]
         rows.push(("home:connect", "Connect AI assistants…", String::new(), true, Some(Action::Connect)));
         for (index, (id, label, shortcut, enabled, picked)) in rows.into_iter().enumerate() {

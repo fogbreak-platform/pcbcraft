@@ -85,7 +85,7 @@ pub fn licenses(ui: &mut egui::Ui) {
     ui.collapsing("Shared UI licenses", |ui| {
         egui::ScrollArea::vertical().id_salt("shared_ui_licenses").max_height(240.0).show(ui, |ui| {
             for text in [
-                include_str!("../assets/shared-ui/SOLIDCRAFT-UI-LICENSE"),
+                "Shared UI components: dual-licensed MIT OR Apache-2.0.",
                 include_str!("../assets/fonts/ibm-plex-sans/OFL.txt"),
                 include_str!("../assets/fonts/ibm-plex-mono/OFL.txt"),
                 include_str!("../assets/fonts/noto-emoji/OFL.txt"),

@@ -147,8 +147,8 @@ impl Assistant {
                 }
             });
             let mut automatic = self.settings.agents.auto_approve_bridge;
-            let auto = ui.checkbox(&mut automatic, "Approve agents' requests to use PCBCraft's tools automatically").on_hover_text(
-                "PCBCraft still applies the permission mode to every command. Turn this off to also confirm each \
+            let auto = ui.checkbox(&mut automatic, "Approve agents' requests to use Fogbreak PCB's tools automatically").on_hover_text(
+                "Fogbreak PCB still applies the permission mode to every command. Turn this off to also confirm each \
                      request in the agent's own words, which shows that the call comes from it, at the cost of a \
                      second question for commands the mode asks about.",
             );
@@ -424,7 +424,7 @@ impl Assistant {
                 ui.label(dim("A program that speaks the Agent Client Protocol, with its arguments. It runs without a shell."));
             } else {
                 ui.label(dim(
-                    "PCBCraft runs the conversation itself and gives the model the project tools. A key is kept in the system keychain and only sent over HTTPS or to this computer.",
+                    "Fogbreak PCB runs the conversation itself and gives the model the project tools. A key is kept in the system keychain and only sent over HTTPS or to this computer.",
                 ));
                 if form.key_stored {
                     pcbcraft_chrome::controls::checkbox(ui, &mut form.forget_key, "Remove the stored key");
@@ -542,7 +542,7 @@ mod tests {
             assistant,
         );
         h.run();
-        for label in [Mode::All.label(), "Approve agents' requests to use PCBCraft's tools automatically"] {
+        for label in [Mode::All.label(), "Approve agents' requests to use Fogbreak PCB's tools automatically"] {
             let at = h.get_by_label(label).rect().center();
             pcbcraft_chrome::automation::mark_synthetic_input(&h.ctx, true);
             h.input_mut().events.extend([

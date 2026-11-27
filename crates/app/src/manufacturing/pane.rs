@@ -16,7 +16,7 @@ impl PcbApp {
         let reading = self.manufacturing_files.reading(id, &state.binding);
         let Some(opened) = state.opened.as_ref() else {
             ui.painter().rect_filled(ui.max_rect(), 0, tokens.board_canvas);
-            let label = if reading { "Opening fabrication ZIP…" } else { state.failure.as_deref().unwrap_or("Open a PCBcraft fabrication ZIP") };
+            let label = if reading { "Opening fabrication ZIP…" } else { state.failure.as_deref().unwrap_or("Open a Fogbreak PCB fabrication ZIP") };
             ui.centered_and_justified(|ui| {
                 ui.add(egui::Label::new(RichText::new(label).color(tokens.board_ink)).wrap());
             });
@@ -40,7 +40,7 @@ impl PcbApp {
                 egui::Frame::new().inner_margin(tokens.space_8).show(ui, |ui| {
                     egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
                         ui.add(egui::Label::new(RichText::new(&opened.name).strong()).truncate()).on_hover_text(&opened.name);
-                        ui.label(format!("PCBcraft {} · SHA-256 verified", opened.package.generator_version));
+                        ui.label(format!("Fogbreak PCB {} · SHA-256 verified", opened.package.generator_version));
                         ui.label("Source revision unavailable");
                         if reading {
                             ui.label("Opening fabrication ZIP…");

@@ -23,7 +23,7 @@ pub fn menu(ui: &mut Ui, tabs: &[(u64, String)], active: u64) -> Option<Intent> 
         ui.set_width((t.control_height * 8.0 + t.space_12).min((ui.ctx().content_rect().width() - 2.0 * t.space_12).max(0.0)));
         let estimate = (tabs.len() + 1) as f32 * solidcraft_theme::Tokens::get().control_height + t.space_8 + 1.0;
         let id = ui.scope_id().with(("saved_layout_rows", tabs));
-        solidcraft_ui_kit::menu::scroll_rows(ui, id, room, estimate, |ui| {
+        scroll_rows(ui, id, room, estimate, |ui| {
             for (id, name) in tabs {
                 ui.push_id(id, |ui| {
                     crate::menu::MenuItem::new(name).choice(*id == active).submenu(ui, |ui| {
@@ -41,6 +41,14 @@ pub fn menu(ui: &mut Ui, tabs: &[(u64, String)], active: u64) -> Option<Intent> 
         });
     });
     intent
+}
+
+fn scroll_rows(ui: &mut Ui, id: egui::Id, room: f32, estimate: f32, add: impl FnOnce(&mut Ui)) {
+    if estimate > room && room > 0.0 {
+        egui::ScrollArea::vertical().id_salt(id).max_height(room).auto_shrink([false, true]).show(ui, add);
+    } else {
+        add(ui);
+    }
 }
 
 /// Use the same full-width Craft rows for active and inactive layout actions.

@@ -561,7 +561,7 @@ const INTERVAL_CHOICES: [(u8, &str); 4] = [(0, "Off"), (1, "1 min"), (5, "5 min"
 /// Recovery snapshots of unsaved work, and the opt-in timed save to the project folder.
 #[cfg(not(target_arch = "wasm32"))]
 fn saving(ui: &mut Ui, data: &mut PageData<'_>) {
-    settings::heading(ui, "Saving", "How PCBCraft keeps unsaved work safe.");
+    settings::heading(ui, "Saving", "How Fogbreak PCB keeps unsaved work safe.");
     let effective = (data.preferences.autosave_minutes, data.preferences.save_to_project_minutes);
     let mut draft = data.saving.unwrap_or(effective);
     settings::section(ui, "Recovery", |ui| {
@@ -615,7 +615,7 @@ fn paper_color(ui: &mut Ui, name: &str, saved: &mut Option<[u8; 3]>, theme_color
 /// Theme, scale, panel style, grid display, schematic paper/canvas colours and units.
 /// The PCB style reflects effective visibility; choosing dots or lines restores a hidden grid.
 fn appearance(ui: &mut Ui, data: &mut PageData<'_>) {
-    settings::heading(ui, "Appearance", "How PCBCraft looks. Cancel restores your previous settings.");
+    settings::heading(ui, "Appearance", "How Fogbreak PCB looks. Cancel restores your previous settings.");
     let preferences = &mut *data.preferences;
     settings::section(ui, "Theme", |ui| {
         settings::row(ui, "Theme", |ui| {
@@ -802,7 +802,7 @@ fn ai_page(ui: &mut Ui, data: &mut PageData<'_>) {
 
 /// The keys PCBCraft answers to, grouped as in the menus. Read-only for now.
 fn shortcuts_page(ui: &mut Ui, data: &mut PageData<'_>) {
-    settings::heading(ui, "Shortcuts", "The keys PCBCraft answers to. They can't be changed yet.");
+    settings::heading(ui, "Shortcuts", "The keys Fogbreak PCB answers to. They can't be changed yet.");
     let mut sections: Vec<&str> = Vec::new();
     for (section, _, _) in data.shortcuts {
         if !sections.contains(section) {

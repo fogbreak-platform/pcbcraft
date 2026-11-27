@@ -1,6 +1,6 @@
 [package]
 name = "pcbcraft-chrome"
-description = "PCBCraft's window chrome and adapters to the shared Craft UI"
+description = "Fogbreak PCB's window chrome and adapters to the shared UI"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

@@ -72,7 +72,7 @@ fn library_workspace_utilities_open_the_assistant_preferences_and_help() {
         h.state_mut().dialog = Dialog::None;
         h.run();
 
-        choose(&mut h, "Help", "About PCBCraft");
+        choose(&mut h, "Help", "About Fogbreak PCB");
         assert!(matches!(h.state().dialog, Dialog::About), "{workspace}");
         h.state_mut().dialog = Dialog::None;
         h.run();

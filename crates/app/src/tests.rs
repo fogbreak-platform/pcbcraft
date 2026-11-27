@@ -364,7 +364,7 @@ fn app_bar_brand_aligns_with_the_controls() {
     let harness = harness();
     let center = |label| harness.get_by_label(label).rect().center().y;
     let file = center("File");
-    assert!((center("PCBCraft") - file).abs() <= 1.0);
+    assert!((center("Fogbreak PCB") - file).abs() <= 1.0);
     assert!((center("Save Project") - file).abs() <= 1.0);
     assert!((center("Preferences") - file).abs() <= 1.0);
 }
@@ -673,7 +673,7 @@ fn narrow_bars_reach_help_rows_from_home() {
     harness.run();
     assert!(harness.query_by_label("Help").is_none());
     open_home(&mut harness);
-    harness.get_by_label("About PCBCraft");
+    harness.get_by_label("About Fogbreak PCB");
     click(&mut harness, "Connect AI assistants…");
     assert!(matches!(harness.state().dialog, Dialog::LocalMcp { .. }));
 }
@@ -771,9 +771,9 @@ fn narrow_app_bar_keeps_the_unsaved_marker() {
     assert!(marker.right() <= preferences.left(), "{marker:?} overlaps {preferences:?}");
     assert!(preferences.right() <= width, "{preferences:?} extends past the window");
     // About moves from the narrow bar to the Home rail, which keeps it inside the window.
-    assert!(harness.query_by_label("About PCBCraft").is_none());
+    assert!(harness.query_by_label("About Fogbreak PCB").is_none());
     open_home(&mut harness);
-    assert!(harness.get_by_label("About PCBCraft").rect().right() <= width);
+    assert!(harness.get_by_label("About Fogbreak PCB").rect().right() <= width);
     harness.key_press(Key::Escape);
     harness.run();
 
@@ -882,7 +882,7 @@ fn preferences_change_the_palette_and_the_scale_and_the_about_box_opens() {
     click(&mut harness, "OK");
     assert!(matches!(harness.state().dialog, Dialog::None));
     assert_eq!(harness.state().preferences().scale_percent, 125);
-    choose(&mut harness, "Help", "About PCBCraft");
+    choose(&mut harness, "Help", "About Fogbreak PCB");
     harness.get_by_label("Close").click();
     harness.run();
     assert!(harness.query_by_label("Close").is_none());
