@@ -1,11 +1,15 @@
 [package]
-name = "pcbcraft-app"
+name = "fogbreak-pcb-app"
 description = "The Fogbreak PCB window, shared by the desktop and browser builds"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 publish.workspace = true
+
+[lib]
+name = "pcbcraft_app"
+path = "src/lib.rs"
 
 [lints]
 workspace = true

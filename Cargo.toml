@@ -11,7 +11,7 @@ license = "MIT OR Apache-2.0"
 publish = false
 
 [workspace.dependencies]
-pcbcraft-app = { path = "crates/app" }
+pcbcraft-app = { package = "fogbreak-pcb-app", path = "crates/app" }
 pcbcraft-chrome = { path = "crates/chrome" }
 pcbcraft-engine = { path = "crates/engine" }
 pcbcraft-mcp = { path = "crates/mcp" }
