@@ -308,7 +308,10 @@ mod web_app {
                 return;
             };
             let Some(canvas) = document
-                .get_element_by_id(CANVAS_ID)
+                .query_selector("canvas[data-host=\"page\"][data-engine=\"fogbreak-pcb\"]")
+                .ok()
+                .flatten()
+                .or_else(|| document.get_element_by_id(CANVAS_ID))
                 .and_then(|e| e.dyn_into::<web_sys::HtmlCanvasElement>().ok())
             else {
                 let message = format!("missing <canvas id=\"{CANVAS_ID}\">");

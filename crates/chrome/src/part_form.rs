@@ -173,13 +173,23 @@ pub fn documents(ui: &mut Ui, documents: &[(String, bool, String)], selected: Op
         actions.push(DocumentAction::Browse);
     }
     let mut strip = TabStrip {
-        tabs: documents.iter().map(|(name, dirty, place)| DocTab { name, list_name: name, dirty: *dirty, place }).collect(),
+        tabs: documents
+            .iter()
+            .map(|(name, dirty, place)| DocTab {
+                name,
+                list_name: name,
+                dirty: *dirty,
+                place,
+                security: None,
+                views: Vec::new(),
+            })
+            .collect(),
         selected: selected.unwrap_or(0),
         shown_selected: selected,
         title_bar: false,
         double_click_renames: false,
         rename: None,
-        menu: &[app_bar::TabMenuRow { id: "close", label: "Close", key_on_selected: "", needs_others: false }],
+        menu: &[app_bar::TabMenuRow::new("close", "Close", "")],
         close_name: "Close document",
         close_tip: "Close document",
         more_tip: "Open part documents",
@@ -193,7 +203,30 @@ pub fn documents(ui: &mut Ui, documents: &[(String, bool, String)], selected: Op
             rename: "part-tab-rename",
             menu_row: "part-tab-menu:",
             more_row: "part-tab-more:",
+            view: "part-view:",
+            view_close: "part-view-close:",
+            view_new: "part-view-new",
+            view_more: "part-view-more",
+            switcher: "part-view-switcher",
         },
+        views_as_tabs: false,
+        switcher_always: false,
+        clear_view_tabs: false,
+        pop_out: false,
+        view_text: app_bar::ViewText::default(),
+        view_menu: &[],
+        view_right_row: "Split Right",
+        view_rename_row: "Rename View",
+        view_rename: None,
+        plus_menu: &[],
+        layout_menu: &[],
+        view_layout: None,
+        layout_current: "",
+        layout_tip: "",
+        layout_fill: "",
+        layout_fill_heading: "",
+        switcher_menu: &[],
+        tear_off_below: 0.0,
     };
     let events = app_bar::tabs(ui, &mut strip, rect, browse.right() + t.space_8, rect.right());
     for (index, (name, _, _)) in documents.iter().enumerate() {
