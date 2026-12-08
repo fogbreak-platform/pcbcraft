@@ -9,34 +9,34 @@
   <link data-trunk rel="rust" href="Cargo.toml" data-bin="fogbreak-pcb" data-wasm-opt="z" data-weak-refs />
   <style>
     :root {
-      --fb-bg: #F7FAFC;
-      --fb-ink: #111821;
-      --fb-muted: #5A6B7D;
+      --fb-bg: #E8EEF3;
+      --fb-ink: #0F1D2A;
+      --fb-muted: #526574;
       --fb-accent: #087F9C;
-      --fb-track: #D8E2EC;
+      --fb-track: #C6D2DE;
     }
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) {
-        --fb-bg: #111821;
-        --fb-ink: #F7FAFC;
-        --fb-muted: #93A4B7;
+        --fb-bg: #18222F;
+        --fb-ink: #E7EEF3;
+        --fb-muted: #A3B4C0;
         --fb-accent: #087F9C;
-        --fb-track: #243140;
+        --fb-track: #3A4C60;
       }
     }
     :root[data-theme="dark"] {
-      --fb-bg: #111821;
-      --fb-ink: #F7FAFC;
-      --fb-muted: #93A4B7;
+      --fb-bg: #18222F;
+      --fb-ink: #E7EEF3;
+      --fb-muted: #A3B4C0;
       --fb-accent: #087F9C;
-      --fb-track: #243140;
+      --fb-track: #3A4C60;
     }
     :root[data-theme="light"] {
-      --fb-bg: #F7FAFC;
-      --fb-ink: #111821;
-      --fb-muted: #5A6B7D;
+      --fb-bg: #E8EEF3;
+      --fb-ink: #0F1D2A;
+      --fb-muted: #526574;
       --fb-accent: #087F9C;
-      --fb-track: #D8E2EC;
+      --fb-track: #C6D2DE;
     }
     html, body {
       margin: 0;
@@ -47,7 +47,8 @@
       overscroll-behavior: none;
       background: var(--fb-bg);
       color: var(--fb-ink);
-      font-family: system-ui, -apple-system, sans-serif;
+      font-family: "Geist", system-ui, -apple-system, sans-serif;
+      font-size: 13px;
     }
     #fogbreak_canvas {
       position: absolute;
@@ -107,7 +108,7 @@
   </style>
 </head>
 <body>
-  <canvas id="fogbreak_canvas" data-host="page" data-engine="fogbreak-pcb" data-rpc-key="fogbreakPcbHost" data-iframe="false"></canvas>
+  <canvas id="fogbreak_canvas" data-host="page" data-engine="fogbreak-pcb" data-rpc-key="fogbreakPcbHost" data-iframe="false" data-auto-mount="true"></canvas>
   <div id="fogbreak_loading" role="status" aria-live="polite">
     <h1>Fogbreak PCB</h1>
     <progress id="fogbreak_progress" max="1" aria-label="Loading Fogbreak PCB"></progress>

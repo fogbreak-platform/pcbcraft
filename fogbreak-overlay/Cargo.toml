@@ -13,6 +13,10 @@ workspace = true
 name = "fogbreak-pcb"
 path = "src/main.rs"
 
+[dependencies]
+fogbreak-craft-theme = { path = "../../craft-theme" }
+fogbreak-craft-mount = { path = "../../craft-mount" }
+
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 pcbcraft-app = { workspace = true }
 pcbcraft-chrome = { workspace = true }
