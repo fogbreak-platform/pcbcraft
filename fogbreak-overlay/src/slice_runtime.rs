@@ -79,6 +79,20 @@ fn query() -> String {
         .unwrap_or_default()
 }
 
+#[derive(Clone, Debug)]
+struct WebDisplay;
+
+impl eframe::egui_wgpu::wgpu::rwh::HasDisplayHandle for WebDisplay {
+    fn display_handle(
+        &self,
+    ) -> Result<
+        eframe::egui_wgpu::wgpu::rwh::DisplayHandle<'_>,
+        eframe::egui_wgpu::wgpu::rwh::HandleError,
+    > {
+        Ok(eframe::egui_wgpu::wgpu::rwh::DisplayHandle::web())
+    }
+}
+
 async fn ensure_shared_wgpu_setup(
     canvas: &web_sys::HtmlCanvasElement,
 ) -> Result<eframe::egui_wgpu::WgpuSetup, String> {
@@ -93,30 +107,25 @@ async fn ensure_shared_wgpu_setup(
         ));
     }
 
-    let mut desc = eframe::wgpu::InstanceDescriptor::new_without_display_handle();
-    if query().contains("webgl") {
-        desc.backends = eframe::wgpu::Backends::GL;
-    }
-    let instance = eframe::wgpu::Instance::new(desc);
+    let mut desc = eframe::wgpu::InstanceDescriptor::new_without_display_handle_from_env();
+    desc.backends = if query().contains("webgl") {
+        eframe::wgpu::Backends::GL
+    } else {
+        eframe::wgpu::Backends::PRIMARY | eframe::wgpu::Backends::GL
+    };
+    desc.display = Some(Box::new(WebDisplay));
+
+    let instance = eframe::wgpu::util::new_instance_with_webgpu_detection(desc).await;
     let surface = instance
         .create_surface(eframe::wgpu::SurfaceTarget::Canvas(canvas.clone()))
-        .ok();
-    let adapter = match instance
+        .map_err(|e| format!("failed to create wgpu surface: {e}"))?;
+    let adapter = instance
         .request_adapter(&eframe::wgpu::RequestAdapterOptions {
-            compatible_surface: surface.as_ref(),
+            compatible_surface: Some(&surface),
             ..Default::default()
         })
         .await
-    {
-        Ok(adapter) => adapter,
-        Err(_) => instance
-            .request_adapter(&eframe::wgpu::RequestAdapterOptions {
-                compatible_surface: None,
-                ..Default::default()
-            })
-            .await
-            .map_err(|e| format!("no shared GPU adapter: {e}"))?,
-    };
+        .map_err(|e| format!("no shared GPU adapter: {e}"))?;
     let (device, queue) = adapter
         .request_device(&eframe::wgpu::DeviceDescriptor {
             required_limits: adapter.limits(),
