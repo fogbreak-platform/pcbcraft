@@ -1043,20 +1043,24 @@ impl eframe::App for SliceViewportShell {
         }
 
         let current_mode = state.host_ctx.theme;
-        if let Ok(mut app) = state.app.try_borrow_mut() {
+        let dirty_opt = if let Ok(mut app) = state.app.try_borrow_mut() {
             if slice == PanelSlice::Full {
                 app.set_integrated_titlebar(!embedded_chrome);
                 eframe::App::ui(&mut *app, ui, frame);
             } else {
                 Self::draw_slice_panel(&mut app, ui, slice, embedded_chrome, current_mode);
             }
+            Some(app.is_dirty())
+        } else {
+            None
+        };
 
-            let dirty = app.is_dirty();
-            if dirty != state.last_dirty {
-                state.last_dirty = dirty;
-                state.host_ctx.dirty = dirty;
-                dispatch_host_event("dirty", &json!({ "dirty": dirty }));
-            }
+        if let Some(dirty) = dirty_opt
+            && dirty != state.last_dirty
+        {
+            state.last_dirty = dirty;
+            state.host_ctx.dirty = dirty;
+            dispatch_host_event("dirty", &json!({ "dirty": dirty }));
         }
 
         if !state.ready_emitted {
